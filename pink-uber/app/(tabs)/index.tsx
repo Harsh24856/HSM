@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, Alert } from 'react-native';
-import MapView, { Marker } from 'react-nativ-maps';
+import MapView, { Marker } from 'react-native-maps';
 import * as Location from 'expo-location';
 import { ThemedView } from '@/components/themed-view';
 import { useTheme } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
+import { IconSymbol } from '@/components/ui/icon-symbol';
 
 export default function HomeScreen() {
   const [location, setLocation] = useState<Location.LocationObject | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const { colors } = useTheme();
+  const router = useRouter();
 
   useEffect(() => {
     let subscription: Location.LocationSubscription | undefined;
@@ -71,18 +74,19 @@ export default function HomeScreen() {
       ) : (
         <Text>{text}</Text>
       )}
-      <View style={styles.buttonContainer}>
+      <TouchableOpacity
+        style={styles.sosButton}
+        onPress={() => Alert.alert('SOS', 'SOS button pressed. Help is on the way!')}
+      >
+        <Text style={styles.sosButtonText}>SOS</Text>
+      </TouchableOpacity>
+      <View style={styles.searchContainer}>
         <TouchableOpacity
-          style={[styles.button, { backgroundColor: colors.primary }]}
-          onPress={() => Alert.alert('SOS', 'SOS button pressed. Help is on the way!')}
+          style={[styles.searchButton, { backgroundColor: colors.card }]}
+          onPress={() => router.push('/destination')}
         >
-          <Text style={styles.buttonText}>SOS</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.button, { backgroundColor: colors.primary }]}
-          onPress={() => Alert.alert('Request Ride', 'Finding a driver near you.')}
-        >
-          <Text style={styles.buttonText}>Request Ride</Text>
+          <IconSymbol name="magnifyingglass" size={24} color={colors.text} />
+          <Text style={[styles.searchButtonText, { color: colors.text }]}>Where to?</Text>
         </TouchableOpacity>
       </View>
     </ThemedView>
@@ -98,18 +102,31 @@ const styles = StyleSheet.create({
   map: {
     ...StyleSheet.absoluteFillObject,
   },
-  buttonContainer: {
+  searchContainer: {
     position: 'absolute',
     bottom: 50,
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    width: '100%',
+    width: '90%',
   },
-  button: {
+  searchButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
     padding: 15,
     borderRadius: 10,
   },
-  buttonText: {
+  searchButtonText: {
+    marginLeft: 10,
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  sosButton: {
+    position: 'absolute',
+    top: 50,
+    right: 20,
+    backgroundColor: 'red',
+    padding: 15,
+    borderRadius: 50,
+  },
+  sosButtonText: {
     color: 'white',
     fontWeight: 'bold',
   },
